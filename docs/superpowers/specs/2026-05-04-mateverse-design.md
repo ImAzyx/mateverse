@@ -68,39 +68,149 @@ public/
 
 ## 4. Design system
 
-### Tokens (Tailwind v4 `@theme inline` dans `globals.css`)
+### Principes
 
-| Token | Valeur | Usage |
-|---|---|---|
-| `--color-accent` | `#FF005C` | CTA, glow, bordures actives |
-| `--color-accent2` | `#00C8FF` | Accents secondaires |
-| `--color-bg` | `#070A12` | Background global |
-| `--color-surface` | `#0D1220` | Cards, panels |
-| `--color-elevated` | `#141B2A` | Inputs, dropdowns |
-| `--color-outline` | `#1C2540` | Bordures neutres |
-| `--color-primary` | `#E8ECF4` | Texte principal |
-| `--color-muted` | `#3E4A60` | Texte désactivé |
-| `--color-soft` | `#7A8499` | Texte secondaire |
-| `--color-correct` | `#22c55e` | Colonne correcte (vert) |
-| `--color-close` | `#f59e0b` | Colonne proche (orange) |
+Dark, premium, propre. **Zéro glow/neon.** La hiérarchie passe par l'opacité, la couleur de surface et les bordures — jamais par des effets lumineux. L'accent `#FF005C` est réservé aux actions primaires et éléments de marque : il ne couvre jamais de grandes zones.
+
+### Tokens CSS (Tailwind v4 `@theme inline` dans `globals.css`)
+
+```css
+--color-accent:   #FF005C;   /* CTA, dot actif, bande top card */
+--color-accent2:  #00C8FF;   /* accents informatifs secondaires */
+--color-bg:       #070A12;   /* fond de page */
+--color-surface:  #0D1220;   /* cards, panels, modal */
+--color-elevated: #141B2A;   /* inputs, dropdown items, cellules */
+--color-outline:  #1C2540;   /* bordures neutres */
+--color-primary:  #E8ECF4;   /* texte principal */
+--color-soft:     #7A8499;   /* labels, descriptions secondaires */
+--color-muted:    #3E4A60;   /* placeholders, disabled, décoratif */
+--color-correct:  #22c55e;
+--color-close:    #f59e0b;
+
+--duration-fast:   100ms;
+--duration-base:   150ms;
+--duration-medium: 200ms;
+--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+```
+
+### Couches de background
+
+| Élément | Token |
+|---|---|
+| `<body>` / page | `bg` `#070A12` |
+| GameCard, modal card | `surface` `#0D1220` |
+| Input, cellules grille, dropdown items | `elevated` `#141B2A` |
+| Dropdown container | `surface` `#0D1220` (contraste avec l'input) |
+| Modal backdrop | `bg` à `opacity: 0.85` |
+
+### Hiérarchie des couleurs de texte
+
+| Token | Usage concret |
+|---|---|
+| `text-primary` `#E8ECF4` | Titres, valeurs de cellule correct/close, pseudo dans suggestion, stats modal |
+| `text-soft` `#7A8499` | Labels de colonnes, descriptions GameCard, numéro "01", dos de tentatives |
+| `text-muted` `#3E4A60` | Placeholder input, disabled, compteur dénominateur, countdown |
 
 ### Typographie
 
-- **Syne** — headings (`font-heading`), utilisé pour les titres de page et labels de colonnes
-- **DM Sans** — body (`font-body`), utilisé pour tout le texte courant
+**Syne** (`font-heading`) — toujours `uppercase` + `letter-spacing`. Headings, titres de jeu, boutons, badges.
 
-### Background global
+**DM Sans** (`font-body`) — casse naturelle. Corps, suggestions, descriptions, valeurs de cellule.
 
-Dot-grid radial subtil sur `#070A12` défini en CSS dans `body` pour l'atmosphère jeu.
+#### Scale
 
-### Utilitaires custom
+| Taille | Valeur | Usage |
+|---|---|---|
+| `text-xs` | 10px | Labels colonnes, numéro jeu, micro-badges |
+| `text-sm` | 12px | Back button, badges, sous-labels |
+| `text-base` | 14px | Corps de texte, descriptions, stats modal |
+| `text-md` | 15px | Input, suggestions, lecture courante |
+| `text-lg` | 18px | Titres secondaires |
+| `text-xl` | 22px | Titres GameCard |
+| `text-2xl` | 24px | Titres modal |
+| `text-3xl` | 32px | Titre MATEDLE nav |
+| `text-4xl` | 44px | Titre MATE/VERSE hub |
 
-- `.text-glow-accent` — neon pink text-shadow
-- `.attempt-dot-used` — dot rempli (pink glow)
-- `.attempt-dot-empty` — dot vide (outline)
-- `.cell-correct` — fond vert avec glow
-- `.cell-close` — fond orange avec glow
-- `.cell-wrong` — fond gris foncé flat
+### Bordures
+
+Utiliser `outline` (`#1C2540`) autour des : GameCards, inputs, dropdown, modal, dos de cellules.  
+**Pas de bordure** sur : bouton Primary (fond suffit), dots, éléments flottant sur `bg`.
+
+#### Border radius par composant
+
+| Composant | Radius |
+|---|---|
+| GameCard | `16px` |
+| Modal card | `20px` |
+| Input, dropdown | `10–12px` |
+| Boutons, back button, suggestion item | `8px` |
+| Badge pill (JOUER, SOON) | `9999px` |
+| GuessCell | `12px` |
+| Avatar | `12px` |
+| Attempt dot | `9999px` |
+
+### Boutons
+
+**Primary** — fond `#FF005C`, hover `#D4004D`, active `#B3003F` + `scale(0.98)`, disabled `opacity: 0.35`. Police Syne uppercase.
+
+**Secondary (ghost)** — fond transparent, border `outline`, hover `border #7A8499` + `bg elevated`, active `bg #1C2540` + `scale(0.98)`. Police Syne uppercase.
+
+**Danger** — fond transparent, couleur et border `#FF005C` à `opacity: 0.7`, hover `opacity: 1` + `bg rgba(255,0,92,0.08)`.
+
+### Back button
+
+Composant `BackButton` : icône SVG flèche gauche + label "Hub". Fond transparent, border `outline`, couleur `text-soft`. Hover : `text-primary` + `border #3E4A60` + `bg elevated`. Syne 12px uppercase. Positionné en haut à gauche de la page jeu.
+
+### Input & autocomplete
+
+Input : `bg elevated`, border `outline`, focus `border #7A8499`, caret `#FF005C`, placeholder `text-muted`. Icône loupe à droite.  
+Dropdown : `bg surface`, border `outline`, `border-radius 12px`, `box-shadow 0 8px 24px rgba(0,0,0,0.4)`. Suggestion item : avatar 32px + pseudo `text-primary` + jeu `text-soft` + hover `bg elevated`.
+
+### GameCard (hub)
+
+`bg surface`, border `outline`, `border-radius 16px`, `padding 28px 24px`. Hover : `border #3E4A60` + `translateY(-2px)` + bande accent 2px en `::before` opacity 1. Badge JOUER : pill `bg accent` Syne 11px. Badge SOON : pill transparent border `outline` `text-muted`.
+
+### GuessCell (Matedle)
+
+`border-radius 12px`, `min-height 64px`, DM Sans 12px bold, animation Framer Motion flip/pop séquentiel.
+
+| État | Fond | Texte | Border |
+|---|---|---|---|
+| wrong | `#141B2A` | `#7A8499` | `#1C2540` |
+| correct | `#166534` | `#E8ECF4` | `#22c55e` |
+| close | `#78350f` | `#E8ECF4` | `#f59e0b` |
+
+Pas de glow sur aucun état.
+
+### Attempt dots (8 dots)
+
+`width/height 8px`, `border-radius 9999px`. États :
+
+| État | Couleur |
+|---|---|
+| empty (non joué) | `#1C2540` |
+| used (joué, mauvaise rép.) | `#3E4A60` |
+| active (en cours) | `#FF005C` + `scale(1.25)` |
+| correct (victoire) | `#22c55e` |
+
+Pas de `box-shadow`. La couleur sur fond `#070A12` est suffisante.
+
+### Modal fin de partie
+
+Backdrop `bg #070A12` à `opacity 0.85`. Card `bg surface`, border `outline`, `border-radius 20px`, `padding 32px 28px`, `max-width 400px`.
+
+| | Victoire | Défaite |
+|---|---|---|
+| Icône | SVG trophée `#22c55e` | SVG ✕ `#3E4A60` |
+| Titre | "GAGNÉ !" `text-primary` | "PERDU" `text-soft` |
+| CTA | btn-secondary "Partager" | btn-secondary "Demain" |
+
+Stats dans des blocs `bg elevated`, `border-radius 10px`.
+
+### Espacement
+
+Grille de 4px. Espaces fréquents : `gap-2 (8px)`, `gap-3 (12px)`, `p-4 (16px)`, `p-6 (24px)`, `p-8 (32px)`.  
+`max-width` contenu jeu : `640px`. `max-width` page hub : `1200px`.
 
 ---
 
@@ -192,10 +302,10 @@ MATEDLE #42 — 3/8
 
 ## 7. UI — Hub (`/`)
 
-- Titre split : `MATE` (texte normal) + `VERSE` (`text-glow-accent`)
+- Titre split : `MATE` (texte normal `text-primary`) + `VERSE` (couleur `accent #FF005C`, pas de glow)
 - Sous-titre : "La plateforme de mini-jeux Gentle Mates"
 - Grid de `GameCard` : numéro `01`, nom, description courte, bouton `JOUER`
-- Cartes futures affichées en état `BIENTÔT` (grisées, non cliquables)
+- Cartes futures affichées en état `SOON` (grisées, non cliquables)
 - Background dot-grid, pas de navigation complexe
 
 ---
@@ -203,8 +313,8 @@ MATEDLE #42 — 3/8
 ## 8. UI — Matedle (`/matedle`)
 
 ### Header
-- Bouton `←` (rounded-lg, border, retour hub)
-- Titre `MATEDLE` centré (Syne, glow accent)
+- Bouton retour hub : composant `BackButton` avec icône SVG flèche gauche + label "Hub", bg `surface`, border `outline`, border-radius `rounded-lg`, hover `bg-elevated`. Pas de texte brut `←`.
+- Titre `MATEDLE` centré (Syne, pas de glow — accent color `#FF005C`, font-weight bold)
 - Rangée de 8 `AttemptDots` (remplis au fil des tentatives)
 
 ### Input autocomplete
@@ -223,7 +333,7 @@ MATEDLE #42 — 3/8
 - Modal overlay centré
 - Victoire : avatar du joueur trouvé + "Bravo ! X/8" + countdown jusqu'au prochain Matedle
 - Défaite : "C'était [pseudo]" + avatar + countdown
-- Bouton "Partager" copie `buildShareText()` dans le clipboard
+- Bouton "Partager" copie `buildShareText()` dans le clipboard. Le texte inclut un lien vers la page du jeu (ex: `https://mateverse.gg/matedle`) pour que les gens puissent cliquer directement depuis les réseaux sociaux.
 
 ---
 
