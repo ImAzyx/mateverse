@@ -219,17 +219,63 @@ Grille de 4px. Espaces fréquents : `gap-2 (8px)`, `gap-3 (12px)`, `p-4 (16px)`,
 ### `Player` (`lib/types.ts`)
 
 ```ts
+type Game = "Valorant" | "CS2" | "LoL"
+
 type Player = {
-  id: string          // slug kebab-case, ex: "zywoo"
-  pseudo: string      // nom affiché, ex: "ZywOo"
-  game: string        // "CS2" | "Valorant" | "R6S" | …
-  role: string        // "AWPer" | "IGL" | "Duelist" | "Support" | …
-  nationality: string // code ISO 3166-1 alpha-2, ex: "FR"
-  age: number
-  yearJoined: number  // année d'arrivée dans le club
-  isActive: boolean   // toujours dans le club
-  isIGL: boolean      // shot-caller de l'équipe
+  id: string              // slug kebab-case, ex: "cs2-alex"
+  pseudo: string          // nom affiché, ex: "alex"
+  fullName: string | null // nom civil complet
+  game: Game
+  role: string | null     // "IGL" | "AWPer" | "Duelist" | "Rifler" | …
+  nationality: string     // nom complet, ex: "Espagne"
+  nationalityFlag: string // emoji drapeau, ex: "🇪🇸"
+  age: number | null
+  yearJoined: number | null
+  isActive: boolean       // false = équipe dissoute (ex: LoL nov 2025)
+  isIGL: boolean
+  avatarUrl: string | null // URL directe depuis auth.gentlemates.com
 }
+```
+
+### Roster (`lib/players.ts`)
+
+**15 joueurs au total** — 10 actifs (Valorant + CS2) + 5 LoL dissous (nov 2025, inclus pour variété de devinette car `isActive` est une colonne d'indice).
+
+#### Valorant (actifs)
+
+| id | pseudo | Nationalité | Rôle | Age | Arrivée | IGL |
+|---|---|---|---|---|---|---|
+| valo-starxo | starxo | 🇵🇱 Pologne | IGL / Flex | 24 | 2025 | ✓ |
+| valo-bipo | bipo | 🇮🇹 Italie | Duelist | 22 | 2025 | |
+| valo-marteen | marteen | 🇨🇿 Rép. Tchèque | Flex | 21 | 2025 | |
+| valo-glyph | GLYPH | 🇵🇭 Philippines | Flex | 22 | 2025 | |
+| valo-minny | Minny | 🇨🇿 Rép. Tchèque | Flex | 20 | 2024 | |
+
+#### CS2 (actifs)
+
+| id | pseudo | Nationalité | Rôle | Age | Arrivée | IGL |
+|---|---|---|---|---|---|---|
+| cs2-alex | alex | 🇪🇸 Espagne | IGL | 30 | 2025 | ✓ |
+| cs2-dav1g | dav1g | 🇪🇸 Espagne | Rifler | 24 | 2025 | |
+| cs2-mopoz | mopoz | 🇪🇸 Espagne | Entry | 29 | 2025 | |
+| cs2-sausol | sausoL | 🇪🇸 Espagne | Support | 25 | 2025 | |
+| cs2-martinezsa | MartinezSa | 🇪🇸 Espagne | AWPer | 25 | 2025 | |
+
+#### LoL (dissous — isActive: false, avatarUrl: null)
+
+| id | pseudo | Nationalité | Rôle | Age | Arrivée |
+|---|---|---|---|---|---|
+| lol-empyros | Empyros | 🇬🇷 Grèce | Top | 22 | 2024 |
+| lol-zicssi | Zicssi | 🇫🇷 France | Jungle | 23 | 2024 |
+| lol-eika | Eika | 🇫🇷 France | Mid | 29 | 2024 |
+| lol-comp | Comp | 🇬🇷 Grèce | ADC | 24 | 2024 |
+| lol-erdote | Erdote | 🇵🇱 Pologne | Support | 26 | 2024 |
+
+**Pas d'équipe R6** — Gentle Mates n'en a pas. Rocket League listée sur le site mais sans roster scrappable.
+
+#### Avatars
+
+Photos actives pour les 10 joueurs Valorant + CS2 — toutes sur `auth.gentlemates.com/storage/v1/render/image/public/gentle-mates-assets/`. Les joueurs LoL n'ont pas d'avatar (pages supprimées après dissolution) → fallback initiales CSS.
 ```
 
 ### Résultat de comparaison (`lib/types.ts`)
