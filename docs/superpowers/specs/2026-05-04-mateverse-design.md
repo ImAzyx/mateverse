@@ -219,63 +219,132 @@ Grille de 4px. Espaces fréquents : `gap-2 (8px)`, `gap-3 (12px)`, `p-4 (16px)`,
 ### `Player` (`lib/types.ts`)
 
 ```ts
-type Game = "Valorant" | "CS2" | "LoL"
+type Game =
+  | "valorant" | "valorant-gc" | "cs2" | "lol"
+  | "fortnite" | "rocket-league" | "age-of-empires"
+  | "tft" | "fighting-games" | "call-of-duty"
 
 type Player = {
-  id: string              // slug kebab-case, ex: "cs2-alex"
+  id: string              // slug kebab-case unique, ex: "cs2-alex"
   pseudo: string          // nom affiché, ex: "alex"
-  fullName: string | null // nom civil complet
+  fullName?: string       // nom civil complet
   game: Game
-  role: string | null     // "IGL" | "AWPer" | "Duelist" | "Rifler" | …
-  nationality: string     // nom complet, ex: "Espagne"
-  nationalityFlag: string // emoji drapeau, ex: "🇪🇸"
-  age: number | null
-  yearJoined: number | null
-  isActive: boolean       // false = équipe dissoute (ex: LoL nov 2025)
+  role: string            // rôle in-game ou staff : "IGL" | "AWPer" | "Coach" | "Manager" | …
+  isStaff: boolean        // true pour coachs, analystes, managers
+  nationality: string     // nom complet, ex: "Spain"
+  flag: string            // emoji drapeau, ex: "🇪🇸"
+  age?: number
+  yearJoined?: number
+  isActive: boolean       // false = équipe dissoute ou benché
   isIGL: boolean
-  avatarUrl: string | null // URL directe depuis auth.gentlemates.com
+  avatarUrl?: string      // URL image (owcdn.net pour Valorant, null pour sections sans photo)
+  jerseyNumber?: number
 }
 ```
 
-### Roster (`lib/players.ts`)
+**Note Matedle :** pour le MVP, seuls les **joueurs** (`isStaff: false`) participent au jeu. Le staff peut être ajouté en v2 si souhaité.
 
-**15 joueurs au total** — 10 actifs (Valorant + CS2) + 5 LoL dissous (nov 2025, inclus pour variété de devinette car `isActive` est une colonne d'indice).
+### Roster complet (`lib/players.ts`)
 
-#### Valorant (actifs)
+**~55 entrées** — joueurs + staff, actifs + dissous. Source : Liquipedia + VLR.gg (mai 2026).
 
-| id | pseudo | Nationalité | Rôle | Age | Arrivée | IGL |
-|---|---|---|---|---|---|---|
-| valo-starxo | starxo | 🇵🇱 Pologne | IGL / Flex | 24 | 2025 | ✓ |
-| valo-bipo | bipo | 🇮🇹 Italie | Duelist | 22 | 2025 | |
-| valo-marteen | marteen | 🇨🇿 Rép. Tchèque | Flex | 21 | 2025 | |
-| valo-glyph | GLYPH | 🇵🇭 Philippines | Flex | 22 | 2025 | |
-| valo-minny | Minny | 🇨🇿 Rép. Tchèque | Flex | 20 | 2024 | |
+#### Valorant VCT EMEA — 5 joueurs + 5 staff (actifs)
 
-#### CS2 (actifs)
-
-| id | pseudo | Nationalité | Rôle | Age | Arrivée | IGL |
-|---|---|---|---|---|---|---|
-| cs2-alex | alex | 🇪🇸 Espagne | IGL | 30 | 2025 | ✓ |
-| cs2-dav1g | dav1g | 🇪🇸 Espagne | Rifler | 24 | 2025 | |
-| cs2-mopoz | mopoz | 🇪🇸 Espagne | Entry | 29 | 2025 | |
-| cs2-sausol | sausoL | 🇪🇸 Espagne | Support | 25 | 2025 | |
-| cs2-martinezsa | MartinezSa | 🇪🇸 Espagne | AWPer | 25 | 2025 | |
-
-#### LoL (dissous — isActive: false, avatarUrl: null)
-
-| id | pseudo | Nationalité | Rôle | Age | Arrivée |
+| pseudo | Nationalité | Rôle | Arrivée | IGL | Staff |
 |---|---|---|---|---|---|
-| lol-empyros | Empyros | 🇬🇷 Grèce | Top | 22 | 2024 |
-| lol-zicssi | Zicssi | 🇫🇷 France | Jungle | 23 | 2024 |
-| lol-eika | Eika | 🇫🇷 France | Mid | 29 | 2024 |
-| lol-comp | Comp | 🇬🇷 Grèce | ADC | 24 | 2024 |
-| lol-erdote | Erdote | 🇵🇱 Pologne | Support | 26 | 2024 |
+| starxo | 🇵🇱 Pologne | IGL | 2025 | ✓ | |
+| bipo | 🇮🇹 Italie | Player | 2025 | | |
+| GLYPH | 🇵🇭 Philippines | Player | 2025 | | |
+| marteen | 🇨🇿 Tchéquie | Player | 2025 | | |
+| Minny | 🇨🇿 Tchéquie | Player | 2024 | | |
+| pakko | 🇷🇸 Serbie | Head Coach | 2025 | | ✓ |
+| KUNDIKUNDI | 🇫🇮 Finlande | Assistant Coach | 2025 | | ✓ |
+| Mavera | 🇹🇷 Turquie | Assistant Coach | 2026 | | ✓ |
+| ManyFender | 🇫🇷 France | Manager | 2025 | | ✓ |
+| Luinwes | 🇹🇷 Turquie | Head of Division | 2025 | | ✓ |
 
-**Pas d'équipe R6** — Gentle Mates n'en a pas. Rocket League listée sur le site mais sans roster scrappable.
+#### Valorant Game Changers — 5 joueurs + 3 staff (actifs)
+
+| pseudo | Nationalité | Rôle | Arrivée | IGL | Staff |
+|---|---|---|---|---|---|
+| Nami | 🇩🇿 Algérie | IGL | 2026 | ✓ | |
+| berryx | 🇹🇷 Turquie | Player | 2026 | | |
+| Marti | 🇵🇱 Pologne | Player | 2026 | | |
+| tokameite | 🇷🇺 Russie | Player | 2026 | | |
+| wens | 🇹🇷 Turquie | Player | 2026 | | |
+| Ex6TenZ | 🇧🇪 Belgique | Head Coach | 2026 | | ✓ |
+| iDex | 🇧🇪 Belgique | Assistant Coach | 2026 | | ✓ |
+| Mel | 🇫🇷 France | Content Creator | 2026 | | ✓ |
+
+#### CS2 — 5 joueurs + 2 staff (actifs)
+
+| pseudo | Nationalité | Rôle | Arrivée | IGL | Staff |
+|---|---|---|---|---|---|
+| alex | 🇪🇸 Espagne | IGL | 2025 | ✓ | |
+| dav1g | 🇪🇸 Espagne | Rifler | 2025 | | |
+| MartinezSa | 🇪🇸 Espagne | AWPer | 2025 | | |
+| mopoz | 🇪🇸 Espagne | Entry Fragger | 2025 | | |
+| sausoL | 🇪🇸 Espagne | Support | 2025 | | |
+| repk3ys | 🇪🇸 Espagne | Assistant Coach | 2025 | | ✓ |
+| deLonge | 🇪🇸 Espagne | Head Coach | 2025 | isActive:false (benché avr. 2026) | ✓ |
+
+#### Fortnite — 5 joueurs (actifs)
+
+| pseudo | Nationalité | Arrivée |
+|---|---|---|
+| Vanyak3kk | 🇺🇦 Ukraine | 2024 |
+| Akiira | 🇫🇷 France | 2024 |
+| Merstach | 🇱🇻 Lettonie | 2024 |
+| MariusCOW | 🇩🇰 Danemark | 2025 |
+| Kurama | 🇫🇷 France | 2026 |
+
+#### Rocket League — 3 joueurs + 3 staff (actifs)
+
+| pseudo | Nationalité | Rôle | Staff |
+|---|---|---|---|
+| Archie | 🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre | Player | |
+| nass | 🇲🇦 Maroc | Player | |
+| Oski | 🇵🇱 Pologne | Player | |
+| Snaski | 🇩🇰 Danemark | Coach | ✓ |
+| AzoX | 🇫🇷 France | Manager | ✓ |
+| itachi | 🇲🇦 Maroc | Content Creator | ✓ |
+
+#### Age of Empires — 1 joueur + 1 staff (actifs)
+
+| pseudo | Nationalité |
+|---|---|
+| MarineLorD | 🇫🇷 France |
+| Elyona | 🇫🇷 France (Manager) |
+
+#### TFT — 2 joueurs (actifs)
+
+| pseudo | Nationalité | Arrivée |
+|---|---|---|
+| L3SCoco | 🇫🇷 France | 2023 |
+| Jedusor | 🇫🇷 France | 2025 |
+
+#### Fighting Games — 1 joueur + 1 CC (actifs)
+
+| pseudo | Nationalité | Rôle |
+|---|---|---|
+| Wawa | 🇫🇷 France | Player |
+| RZA | 🇫🇷 France | Content Creator |
+
+#### LoL — dissous le 07/11/2025 (isActive: false)
+
+5 joueurs + 6 staff — Empyros, Zicssi, Eika, Comp, Erdote + GotoOne, Nalkya, Lounet, Krakmo, Doigby, Skyyart.
+
+#### Call of Duty — dissous le 16/08/2024 (isActive: false)
+
+4 joueurs + 1 coach — Harry, Bance, Cobra, Denza + MarkyB.
+
+---
+
+**Sections sans roster confirmé :** Warzone (inclus dans CoD), pas d'équipe R6.
 
 #### Avatars
 
-Photos actives pour les 10 joueurs Valorant + CS2 — toutes sur `auth.gentlemates.com/storage/v1/render/image/public/gentle-mates-assets/`. Les joueurs LoL n'ont pas d'avatar (pages supprimées après dissolution) → fallback initiales CSS.
+Photos disponibles (owcdn.net) pour les **10 joueurs Valorant + GC** actifs. Toutes les autres sections : `avatarUrl` absent → fallback initiales CSS.
 ```
 
 ### Résultat de comparaison (`lib/types.ts`)
